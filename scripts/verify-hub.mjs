@@ -69,6 +69,32 @@ function main() {
     else okLedgers++;
   }
 
+  // Corruption scans: control bytes (flattened escapes) + broken YAML block
+  // scalars (orphan lines / tab indentation) across hub text files.
+  const TEXT_EXT = new Set([".md", ".mjs", ".js", ".json", ".yml", ".yaml", ".html", ".txt"]);
+  for (const f of walk(ROOT)) {
+    const ext = path.extname(f).toLowerCase();
+    if (!TEXT_EXT.has(ext)) continue;
+    const buf = fs.readFileSync(f);
+    let line = 1;
+    for (let i = 0; i < buf.length; i++) {
+      const b = buf[i];
+      if (b === 0x0a) line++;
+      else if (b < 0x20 && b !== 0x09 && b !== 0x0d) {
+        errors.push(`Control byte 0x${b.toString(16).padStart(2, "0")} in ${path.relative(ROOT, f)} line ${line} (corrupted escape)`);
+      }
+    }
+    if (ext === ".yml" || ext === ".yaml") {
+      buf.toString("utf8").split("\n").forEach((l, idx) => {
+        if (l.startsWith("\t")) {
+          errors.push(`Tab indentation in ${path.relative(ROOT, f)} line ${idx + 1} (YAML forbids tabs for indentation)`);
+        } else if (l.trim() && l[0] !== " " && l[0] !== "#" && !/^[A-Za-z0-9_-]+:/.test(l) && l.trim() !== "---" && l.trim() !== "...") {
+          errors.push(`Orphan line at column 0 in ${path.relative(ROOT, f)} line ${idx + 1} (possible broken block scalar from a flattened \\n escape): "${l.trim().slice(0, 60)}"`);
+        }
+      });
+    }
+  }
+
   console.log(`Hub v3.2 verification: ${projectCount} projects, ${okLedgers}/${ledgers.length} SHA-256 chains valid. Errors: ${errors.length}`);
   if (errors.length > 0) {
     errors.forEach((e) => console.error(` - ${e}`));
