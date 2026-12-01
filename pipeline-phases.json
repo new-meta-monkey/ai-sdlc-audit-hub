@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "3.2.0",
+  "configVersion": 1,
+  "notes": "Org-wide schema-driven SDLC phase registry. Add custom phases (e.g., BACKEND_TESTING, PERF_LOAD_TEST) here to surface them across all teams and dashboards automatically.",
+  "phases": [
+    {
+      "id": "BRAINSTORMING",
+      "order": 10,
+      "label": "Brainstorm & Clarify",
+      "traceDepth": "minimal",
+      "optional": true
+    },
+    {
+      "id": "DISCOVERY",
+      "order": 20,
+      "label": "Discovery / Intake",
+      "traceDepth": "rich",
+      "optional": false
+    },
+    {
+      "id": "PLANNING",
+      "order": 30,
+      "label": "Plan, Impact & Subtasks",
+      "traceDepth": "rich",
+      "optional": false
+    },
+    {
+      "id": "AWAITING_PLAN_APPROVAL",
+      "order": 40,
+      "label": "Checkpoint 1 (Human)",
+      "traceDepth": "gate",
+      "optional": false
+    },
+    {
+      "id": "BUILDING",
+      "order": 50,
+      "label": "Build & Prompt Deltas",
+      "traceDepth": "delta",
+      "optional": false
+    },
+    {
+      "id": "TESTING",
+      "order": 60,
+      "label": "Test, Snyk & WCAG Auto-Fix",
+      "traceDepth": "minimal",
+      "optional": false
+    },
+    {
+      "id": "BACKEND_TESTING",
+      "order": 65,
+      "label": "Backend Contract/Load Test",
+      "traceDepth": "minimal",
+      "optional": true
+    },
+    {
+      "id": "INTEGRATING",
+      "order": 70,
+      "label": "Late Integration & E2E",
+      "traceDepth": "minimal",
+      "optional": true
+    },
+    {
+      "id": "AI_REVIEW",
+      "order": 80,
+      "label": "Risk-Tiered AI Review",
+      "traceDepth": "minimal",
+      "optional": false
+    },
+    {
+      "id": "AWAITING_SHIP_APPROVAL",
+      "order": 90,
+      "label": "Checkpoint 2 (Human)",
+      "traceDepth": "gate",
+      "optional": false
+    },
+    {
+      "id": "SHIPPING",
+      "order": 100,
+      "label": "DAG Ship & Close",
+      "traceDepth": "minimal",
+      "optional": false
+    },
+    {
+      "id": "COMPLETED",
+      "order": 110,
+      "label": "Sealed & Synced",
+      "traceDepth": "seal",
+      "optional": false
+    }
+  ]
+}

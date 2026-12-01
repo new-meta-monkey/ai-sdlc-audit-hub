@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-SDLC Audit Hub v3.2 — Executive Showcase, Ticket Trace & Tool Insights</title>
+  <style>
+    :root {
+      --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b;
+      --accent:#0f766e; --accent-hover:#115e59; --ok:#15803d; --ok-bg:#dcfce7;
+      --warn:#b45309; --warn-bg:#fef3c7; --bad:#b91c1c; --bad-bg:#fee2e2; --radius:10px;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; background:var(--bg); color:var(--text); line-height:1.5; padding:20px; }
+    .container { max-width:1340px; margin:0 auto; display:grid; gap:16px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+    h1 { font-size:1.38rem; font-weight:700; letter-spacing:-0.02em; }
+    h2 { font-size:0.95rem; font-weight:600; }
+    h3 { font-size:0.86rem; font-weight:600; margin:12px 0 6px; color:var(--text); }
+    .subtitle { color:var(--muted); font-size:0.84rem; }
+    .header-actions { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+    .badge { display:inline-flex; align-items:center; padding:3px 9px; border-radius:999px; font-size:0.74rem; font-weight:600; }
+    .badge.ok { background:var(--ok-bg); color:var(--ok); }
+    .badge.warn { background:var(--warn-bg); color:var(--warn); }
+    .badge.bad { background:var(--bad-bg); color:var(--bad); }
+    .badge.info { background:#e2e8f0; color:#334155; }
+    .tabs { display:flex; gap:6px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:8px; }
+    .tab-btn { border:1px solid transparent; background:transparent; padding:8px 13px; border-radius:8px; font-size:0.84rem; font-weight:600; color:var(--muted); cursor:pointer; }
+    .tab-btn.active { background:var(--surface); border-color:var(--border); color:var(--accent); box-shadow:0 1px 2px rgba(0,0,0,0.04); }
+    .panel { display:none; gap:14px; }
+    .panel.active { display:grid; }
+    .filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; background:var(--surface); padding:12px; border:1px solid var(--border); border-radius:var(--radius); }
+    .field label { display:block; font-size:0.72rem; font-weight:600; color:var(--muted); text-transform:uppercase; margin-bottom:4px; }
+    .field select, .field input { width:100%; padding:7px 9px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text); font-size:0.85rem; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:12px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; }
+    .card-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+    .kpi-label { font-size:0.77rem; color:var(--muted); font-weight:500; }
+    .kpi-value { font-size:1.52rem; font-weight:700; margin-top:4px; letter-spacing:-0.02em; }
+    .kpi-sub { font-size:0.75rem; color:var(--muted); margin-top:3px; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(410px,1fr)); gap:14px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+    th, td { text-align:left; padding:8px; border-bottom:1px solid var(--border); white-space:nowrap; }
+    th { font-size:0.71rem; text-transform:uppercase; color:var(--muted); font-weight:600; }
+    tr:last-child td { border-bottom:none; }
+    tr.clickable { cursor:pointer; }
+    tr.clickable:hover { background:#f0fdfa; }
+    .bar-track { width:76px; height:7px; background:#e2e8f0; border-radius:99px; overflow:hidden; display:inline-block; vertical-align:middle; margin-right:6px; }
+    .bar-fill { height:100%; background:var(--accent); border-radius:99px; }
+    .btn { background:var(--accent); color:#fff; border:none; padding:7px 13px; border-radius:6px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .btn:hover { background:var(--accent-hover); }
+    .btn.secondary { background:var(--surface); color:var(--text); border:1px solid var(--border); }
+    .toggle-label { display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--muted); cursor:pointer; }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.77rem; }
+    .notice { background:#f0fdfa; border:1px solid #99f6e4; color:#115e59; padding:10px 14px; border-radius:8px; font-size:0.83rem; }
+    .code-box { background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.77rem; white-space:pre-wrap; overflow:auto; max-height:220px; }
+    /* Ticket Trace Drawer */
+    .drawer-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.45); display:none; justify-content:flex-end; z-index:50; }
+    .drawer-backdrop.open { display:flex; }
+    .drawer { width:min(760px,95vw); height:100%; background:var(--surface); padding:20px; overflow-y:auto; box-shadow:-8px 0 24px rgba(0,0,0,0.12); display:grid; gap:12px; align-content:start; }
+    @media (max-width:640px) { body { padding:12px; } .grid-2, .grid-3 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>AI-SDLC Audit Hub v3.2 — Executive Showcase & Tool Intelligence</h1>
+        <p class="subtitle">Multi-Project ROI · Clickable Ticket Traceability · Model/Skill/Phase Cost · Tool Improvement Analytics · Config Studio</p>
+      </div>
+      <div class="header-actions">
+        <label class="toggle-label"><input type="checkbox" id="anonToggle" checked /> Anonymize Devs</label>
+        <label class="toggle-label"><input type="checkbox" id="sampleToggle" /> Sample Preview</label>
+        <button class="btn secondary" id="exportCsvBtn">Export CSV</button>
+        <button class="btn secondary" id="reaggBtn" style="display:none;">Re-Aggregate Hub</button>
+        <span id="statusBadge" class="badge ok">Loading...</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview">1. Executive Overview</button>
+      <button class="tab-btn" data-tab="costs">2. Cost & ROI (Model / Skill / Phase)</button>
+      <button class="tab-btn" data-tab="timeline">3. Delivery Start → End</button>
+      <button class="tab-btn" data-tab="insights">4. Tool Improvement Analytics</button>
+      <button class="tab-btn" data-tab="agile">5. Agile Sprints & WIP</button>
+      <button class="tab-btn" data-tab="adhoc">6. Standalone Skills</button>
+      <button class="tab-btn" data-tab="config">7. Config Studio</button>
+    </nav>
+
+    <section class="filters" aria-label="Global Filters">
+      <div class="field"><label for="fProject">Project</label><select id="fProject"><option value="ALL">All Projects</option></select></div>
+      <div class="field"><label for="fSprint">Sprint / Mode</label><select id="fSprint"><option value="ALL">All Sprints & One-Go</option></select></div>
+      <div class="field"><label for="fRole">Role</label><select id="fRole"><option value="ALL">All Roles</option></select></div>
+      <div class="field"><label for="fStack">Stack</label><select id="fStack"><option value="ALL">All Stacks</option></select></div>
+      <div class="field"><label for="fDev">Developer</label><select id="fDev"><option value="ALL">All Developers</option></select></div>
+    </section>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section class="panel active" id="tab-overview">
+      <div class="kpis" id="kpiGrid"></div>
+      <div class="grid-2">
+        <div class="card"><div class="card-head"><h2>Project-Level Efficiency & ROI</h2></div><div class="table-wrap"><table id="projectTable"></table></div></div>
+        <div class="card"><div class="card-head"><h2>Developer Efficiency Rollup</h2></div><div class="table-wrap"><table id="devTable"></table></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Verified Governed Runs</h2><span class="subtitle">Click any row to open full Ticket Trace Drawer (ACs, Gaps, Impacted Files, Mermaid, Subtasks & Mid-Build Prompt Additions)</span></div>
+        <div class="table-wrap"><table id="runTable"></table></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: COST & ROI -->
+    <section class="panel" id="tab-costs">
+      <div class="grid-3">
+        <div class="card"><div class="card-head"><h2>Model-Wise Spend & Cache</h2></div><div class="table-wrap"><table id="modelCostTable"></table></div></div>
+        <div class="card"><div class="card-head"><h2>Skill-Wise Spend</h2></div><div class="table-wrap"><table id="skillCostTable"></table></div></div>
+        <div class="card"><div class="card-head"><h2>Phase-Wise Spend (Incl. Custom Phases)</h2></div><div class="table-wrap"><table id="phaseCostTable"></table></div></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TIMELINE -->
+    <section class="panel" id="tab-timeline">
+      <div class="card"><div class="card-head"><h2>End-to-End Delivery Start → End & Flow Efficiency</h2></div><div class="table-wrap"><table id="timelineTable"></table></div></div>
+    </section>
+
+    <!-- TAB 4: TOOL & FACTORY IMPROVEMENT ANALYTICS -->
+    <section class="panel" id="tab-insights">
+      <div class="kpis" id="insightKpis"></div>
+      <div class="grid-3">
+        <div class="card"><div class="card-head"><h2>Remediation Loop Root Causes</h2></div><div class="table-wrap"><table id="remCauseTable"></table></div></div>
+        <div class="card"><div class="card-head"><h2>Policy Warn Override Heatmap</h2></div><div class="table-wrap"><table id="overrideTable"></table></div></div>
+        <div class="card"><div class="card-head"><h2>Subagent Persona Yield</h2></div><div class="table-wrap"><table id="subagentTable"></table></div></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AGILE & WIP -->
+    <section class="panel" id="tab-agile">
+      <div class="card"><div class="card-head"><h2>Sprint Velocity Rollup (Adjusted Base vs Actual Effort)</h2></div><div class="table-wrap"><table id="sprintTable"></table></div></div>
+      <div class="card"><div class="card-head"><h2>Active Work-In-Progress Runs</h2></div><div class="table-wrap"><table id="wipTable"></table></div></div>
+    </section>
+
+    <!-- TAB 6: STANDALONE SKILLS -->
+    <section class="panel" id="tab-adhoc">
+      <div class="card"><div class="card-head"><h2>Standalone Single-Skill Executions</h2></div><div class="table-wrap"><table id="adhocTable"></table></div></div>
+    </section>
+
+    <!-- TAB 7: CONFIG STUDIO -->
+    <section class="panel" id="tab-config">
+      <div class="notice">
+        <strong>Multi-Project Config Studio:</strong> Configure delivery mode (<code>agile</code> / <code>one-go</code>), governance profile (<code>enterprise</code> / <code>fast-track-poc</code>), and gradual automation stage (<code>L1-guided</code> → <code>L2-autopilot</code> → <code>L3-risk-tiered</code>). Saving locally bumps <code>configVersion</code> for automatic team sync.
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Org & Project Variables</h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <label for="cfgSelector" class="subtitle">Project:</label>
+            <select id="cfgSelector" style="padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:0.84rem;"></select>
+          </div>
+        </div>
+        <div class="filters" style="border:none;padding:0;margin-top:8px;">
+          <div class="field"><label for="cfgOrg">Org</label><input id="cfgOrg" value="new-meta-monkey" /></div>
+          <div class="field"><label for="cfgProject">Project Slug</label><input id="cfgProject" value="orders-platform" /></div>
+          <div class="field"><label for="cfgMode">Delivery Mode</label><select id="cfgMode"><option value="agile">Agile (Backlog + Sprints)</option><option value="one-go">One-Go (Milestone / Direct)</option></select></div>
+          <div class="field"><label for="cfgGov">Governance Profile</label><select id="cfgGov"><option value="enterprise">Enterprise (Full)</option><option value="fast-track-poc">Fast-Track POC / MVP</option></select></div>
+          <div class="field"><label for="cfgAutonomy">Autonomy Stage</label><select id="cfgAutonomy"><option value="L1-guided">L1 Guided (55/45)</option><option value="L2-autopilot" selected>L2 Autopilot (70/30)</option><option value="L3-risk-tiered">L3 Risk-Tiered (80/20)</option></select></div>
+          <div class="field"><label for="cfgSprintDays">Sprint Length</label><select id="cfgSprintDays"><option value="5">1 Week (5d)</option><option value="10" selected>2 Weeks (10d)</option><option value="15">3 Weeks (15d)</option></select></div>
+          <div class="field"><label for="cfgSprintId">Active Sprint ID</label><input id="cfgSprintId" value="sprint-01" /></div>
+          <div class="field"><label for="cfgTracker">Ticket Provider</label><select id="cfgTracker"><option value="github-issues">GitHub Issues (No Jira)</option><option value="jira">Jira MCP (Clash-Free SSoT)</option><option value="local">Local Backlog JSON</option></select></div>
+          <div class="field"><label for="cfgRate">Blended Eng Rate ($/hr)</label><input id="cfgRate" type="number" value="95" /></div>
+          <div class="field"><label for="cfgCalib">Est. Calibration</label><input id="cfgCalib" type="number" step="0.05" value="1.0" /></div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button class="btn" id="saveConfigBtn">Save & Bump Config Version (Hub Server)</button>
+          <button class="btn secondary" id="downloadConfigBtn">Download project-config.json</button>
+          <span id="cfgSaveMsg" class="subtitle"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TICKET TRACE DRAWER -->
+  <div class="drawer-backdrop" id="traceDrawer" role="dialog" aria-modal="true" aria-label="Ticket Trace Details">
+    <div class="drawer">
+      <div class="card-head" style="border-bottom:1px solid var(--border);padding-bottom:10px;margin:0;">
+        <div><h2 id="drTitle">Ticket Trace</h2><p id="drMeta" class="subtitle"></p></div>
+        <button class="btn secondary" id="closeDrawerBtn">Close</button>
+      </div>
+      <div id="drBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE = {
+      runs: [
+        {
+          runId: "run-2026-11-28-a1b2", org: "new-meta-monkey", project: "orders-platform", developer: "dev-anita", developerHash: "dev-8f12c", role: "engineering", governanceProfile: "enterprise", autonomyLevel: "L2-autopilot", riskTier: "high", deliveryMode: "agile", sprintId: "sprint-04", title: "Checkout v2 Loyalty Points & Accessible Cart Drawer", stacks: ["sql-db", "spring-boot", "angular"],
+          timeline: { deliveryStartedAt: "2026-11-28T09:15:00Z", deliveryEndedAt: "2026-11-28T16:45:00Z", leadTimeHours: 7.5 },
+          estimation: { lockedBaseHours: 32, scopeDeltaHours: 2.5, adjustedBaseHours: 34.5, storyPoints: 5 },
+          efficiency: { aiDeliveredHours: 3.1, humanReviewHours: 1.9, totalEffortHours: 5.0, timeSavedHours: 29.5, capacityEfficiencyPct: 85.5, flowEfficiencyPct: 66.7 },
+          economics: { totalAiCostUsd: 4.82, netValueDeliveredUsd: 2797.68,
+            byModel: { "claude-opus-5-5": { turns: 12, inputTokens: 160000, outputTokens: 38000, cacheReadTokens: 420000, costUsd: 1.85 }, "claude-sonnet-5-5": { turns: 40, inputTokens: 390000, outputTokens: 112000, cacheReadTokens: 1250000, costUsd: 2.97 } },
+            bySkill: { start: { turns: 16, costUsd: 1.42 }, deliver: { turns: 32, costUsd: 3.12 }, ship: { turns: 4, costUsd: 0.28 } },
+            byPhase: { DISCOVERY: { turns: 8, costUsd: 0.55 }, PLANNING: { turns: 8, costUsd: 0.87 }, BUILDING: { turns: 20, costUsd: 1.95 }, TESTING: { turns: 6, costUsd: 0.58 }, BACKEND_TESTING: { turns: 3, costUsd: 0.31 }, AI_REVIEW: { turns: 7, costUsd: 0.56 } }
+          },
+          quality: { snyk: { fixedCount: 3 }, a11y: { applicable: true, fixedCount: 5 }, securityGatePassed: true, a11yGatePassed: true, dbGatePassed: true },
+          ticketTrace: {
+            parentTicket: { id: "ORD-400", provider: "jira", title: "Checkout v2 Loyalty Points & Accessible Cart Drawer", acs: [
+              { id: "AC-1", text: "Display real-time loyalty points balance in cart drawer", status: "VERIFIED" },
+              { id: "AC-2", text: "Apply partial points redemption atomically during checkout", status: "VERIFIED" },
+              { id: "AC-3", text: "Cart drawer meets WCAG 2.2 AA keyboard focus trap & contrast", status: "VERIFIED" }
+            ]},
+            analysis: {
+              gapsFound: [
+                { id: "GAP-1", area: "api-contract", severity: "HIGH", detail: "GET /api/v1/cart lacks loyaltyPointsBalance field shown in Figma checkout-v2.png" },
+                { id: "GAP-2", area: "a11y", severity: "SERIOUS", detail: "Existing CartDrawerComponent used clickable <div> and lacked cdkTrapFocus" }
+              ],
+              dependencies: [
+                { id: "DEP-1", from: "orders-web", to: "orders-api", artifact: "contracts/orders-v2-openapi.yaml" },
+                { id: "DEP-2", from: "orders-api", to: "orders-db", artifact: "V20261128__loyalty_ledger.sql" }
+              ],
+              solution: {
+                summary: "Expand-and-contract Flyway migration + additive Spring Boot /api/v2/cart DTO + standalone OnPush Angular drawer with CDK focus trap & MSW mocks.",
+                mermaidFlow: "sequenceDiagram\n  User->>AngularCart: Open Drawer & Toggle Points\n  AngularCart->>SpringOrdersAPI: POST /api/v2/checkout\n  SpringOrdersAPI->>PostgresDB: Atomic Loyalty Redemption\n  PostgresDB-->>SpringOrdersAPI: Committed\n  SpringOrdersAPI-->>AngularCart: 200 OrderReceiptDto",
+                impactedFiles: [
+                  { repo: "orders-db", path: "db/migration/V20261128__loyalty_ledger.sql", action: "CREATE", risk: "high", loc: 34 },
+                  { repo: "orders-db", path: "db/migration/U20261128__loyalty_ledger.sql", action: "CREATE", risk: "medium", loc: 12 },
+                  { repo: "orders-api", path: "src/main/java/CartResponseDto.java", action: "MODIFY", risk: "medium", loc: 28 },
+                  { repo: "orders-web", path: "src/app/cart/cart-drawer.component.ts", action: "MODIFY", risk: "medium", loc: 145 }
+                ]
+              }
+            },
+            subtasks: [
+              { id: "ORD-401", repo: "orders-db", stack: "sql-db", title: "Loyalty ledger migration + rollback", coversAcs: ["AC-2"], estimation: { size: "S", baseHours: 6 } },
+              { id: "ORD-402", repo: "orders-api", stack: "spring-boot", title: "Expose loyalty balance & atomic redemption", coversAcs: ["AC-1", "AC-2"], estimation: { size: "M", baseHours: 14 } },
+              { id: "ORD-403", repo: "orders-web", stack: "angular", title: "Accessible cart drawer + points UI", coversAcs: ["AC-1", "AC-3"], estimation: { size: "M", baseHours: 12 } }
+            ],
+            buildScopeAdditions: [
+              { id: "ADD-1", captureSource: "user-prompt-hook", promptExcerpt: "Also show an inline warning banner when loyalty service times out and disable the redeem toggle gracefully", linkedAc: "AC-4", estimatedDeltaHours: 2.5 }
+            ],
+            phaseTraces: {
+              TESTING: { status: "PASS", tests: "52/52", coveragePct: 86, snykOpen: "0C/0H", a11yOpen: "0C/0S" },
+              BACKEND_TESTING: { status: "PASS", contractChecks: "14/14", p95Ms: 118 },
+              INTEGRATING: { status: "PASS", e2e: "12/12", env: "local-compose" },
+              AI_REVIEW: { status: "PASS", personas: ["code-reviewer", "security-a11y-auditor", "db-migration-auditor"], criticalHigh: 0 }
+            }
+          },
+          toolInsights: { specGapRatio: 0.33, cacheHitRatioPct: 75.2, modelMisallocationFlag: false, remediationCauses: { "wcag-a11y": 1, "unit-test": 1 }, warnOverrides: [{ rule: "large-file-read", reason: "inspected legacy CartService" }], subagentYield: { "code-reviewer": { invocations: 1, totalMs: 24000 }, "security-a11y-auditor": { invocations: 1, totalMs: 19000 } }, guidanceWaits: 1 },
+          auditVerifiedOnHub: true
+        }
+      ],
+      wipRuns: [{ runId: "run-2026-11-30-e5f6", project: "orders-platform", developer: "dev-meera", developerHash: "dev-6b20a", role: "qa", sprintId: "sprint-04", title: "Playwright + axe-core Checkout E2E", phase: "INTEGRATING", deliveryStartedAt: "2026-11-30T11:00:00Z", currentCostUsd: 1.12 }],
+      adhocRuns: [{ runId: "adhoc-2026-11-30-review", project: "orders-platform", developer: "dev-anita", developerHash: "dev-8f12c", hostAgent: "claude", skill: "review", stack: "angular", durationMinutes: 5.2, costUsd: 0.38, snykFixed: 1, a11yFixed: 2 }]
+    };
+
+    let state = { liveRuns: [], liveWip: [], liveAdhoc: [], runs: [], wipRuns: [], adhocRuns: [], hubCfg: null };
+    const devLabel = (r) => anonToggle.checked ? (r.developerHash || "dev-anon") : (r.developer || "unknown");
+
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    }));
+
+    closeDrawerBtn.onclick = () => traceDrawer.classList.remove("open");
+    traceDrawer.onclick = (e) => { if (e.target === traceDrawer) traceDrawer.classList.remove("open"); };
+
+    function openTraceDrawer(run) {
+      const tt = run.ticketTrace || {};
+      drTitle.textContent = `${tt.parentTicket?.id || run.runId} — ${run.title}`;
+      drMeta.textContent = `${run.project} · ${run.role} · ${devLabel(run)} · Risk: ${run.riskTier || "medium"} · Base ${run.estimation?.lockedBaseHours || 0}h + Scope Δ ${run.estimation?.scopeDeltaHours || 0}h`;
+
+      const acs = (tt.parentTicket?.acs || []).map(a => `<tr><td class="mono">${a.id}</td><td>${a.text}</td><td><span class="badge ok">${a.status}</span></td></tr>`).join("") || `<tr><td colspan="3">No ACs recorded</td></tr>`;
+      const gaps = [
+        ...(tt.analysis?.gapsFound || []).map(g => `<tr><td><span class="badge bad">GAP</span></td><td>${g.area}</td><td>${g.detail}</td></tr>`),
+        ...(tt.analysis?.dependencies || []).map(d => `<tr><td><span class="badge info">DEP</span></td><td>${d.from} → ${d.to}</td><td>${d.artifact}</td></tr>`)
+      ].join("") || `<tr><td colspan="3">None recorded</td></tr>`;
+      const imp = (tt.analysis?.solution?.impactedFiles || []).map(f => `<tr><td>${f.repo}</td><td class="mono">${f.path}</td><td>${f.action}</td><td><span class="badge ${f.risk==="high"?"bad":(f.risk==="medium"?"warn":"ok")}">${f.risk}</span></td></tr>`).join("") || `<tr><td colspan="4">None recorded</td></tr>`;
+      const subs = (tt.subtasks || []).map(s => `<tr><td class="mono">${s.id}</td><td>${s.repo}</td><td>${s.stack}</td><td>${(s.coversAcs||[]).join(", ")}</td><td><strong>${s.estimation?.baseHours ?? 0}h</strong></td></tr>`).join("") || `<tr><td colspan="5">None recorded</td></tr>`;
+      const adds = (tt.buildScopeAdditions || []).map(a => `<tr><td class="mono">${a.id}</td><td>${a.promptExcerpt}</td><td>+${a.estimatedDeltaHours || 0}h</td></tr>`).join("") || `<tr><td colspan="3">No mid-build additions</td></tr>`;
+      const phases = Object.entries(tt.phaseTraces || {}).map(([ph, v]) => `<span class="badge ok" style="margin:2px;">${ph}: ${v.status || "OK"}</span>`).join(" ") || `<span class="subtitle">No compact phase traces</span>`;
+
+      drBody.innerHTML = `
+        <h3>1. Parent Ticket & Acceptance Criteria</h3>
+        <div class="table-wrap"><table><thead><tr><th>AC</th><th>Requirement</th><th>Status</th></tr></thead><tbody>${acs}</tbody></table></div>
+        <h3>2. Gaps Found & Cross-Repo Dependencies</h3>
+        <div class="table-wrap"><table><thead><tr><th>Type</th><th>Area / Link</th><th>Detail</th></tr></thead><tbody>${gaps}</tbody></table></div>
+        <h3>3. Solution & Impacted Files (Blast Radius)</h3>
+        <p class="subtitle" style="margin-bottom:6px;">${tt.analysis?.solution?.summary || "N/A"}</p>
+        <div class="table-wrap"><table><thead><tr><th>Repo</th><th>File</th><th>Action</th><th>Risk</th></tr></thead><tbody>${imp}</tbody></table></div>
+        ${tt.analysis?.solution?.mermaidFlow ? `<h3>Functional / User Flow (Mermaid)</h3><div class="code-box">${tt.analysis.solution.mermaidFlow}</div>` : ""}
+        <h3>4. Subtasks & Per-Subtask PERT Estimates</h3>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Repo</th><th>Stack</th><th>ACs</th><th>Base Hrs</th></tr></thead><tbody>${subs}</tbody></table></div>
+        <h3>5. Explicit Mid-Build Prompt Additions</h3>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Redacted Prompt Requirement</th><th>Delta</th></tr></thead><tbody>${adds}</tbody></table></div>
+        <h3>6. Minimal Phase Traces (Including Custom Phases)</h3>
+        <div style="padding:6px 0;">${phases}</div>
+      `;
+      traceDrawer.classList.add("open");
+    }
+
+    function applyDataset() {
+      const useSample = sampleToggle.checked || (state.liveRuns.length === 0 && sampleToggle.dataset.auto === "true");
+      if (useSample) {
+        state.runs = SAMPLE.runs; state.wipRuns = SAMPLE.wipRuns; state.adhocRuns = SAMPLE.adhocRuns;
+        statusBadge.className = "badge warn"; statusBadge.textContent = "Preview Mode (Sample Data)";
+      } else {
+        state.runs = state.liveRuns; state.wipRuns = state.liveWip; state.adhocRuns = state.liveAdhoc;
+        statusBadge.className = "badge ok"; statusBadge.textContent = `Live Hub · ${state.runs.length} Verified Runs`;
+      }
+      populateFilters();
+      render();
+    }
+
+    async function loadSummary() {
+      try {
+        const res = await fetch("./data/summary.json", { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        const d = await res.json();
+        state.liveRuns = d.runs || []; state.liveWip = d.wipRuns || []; state.liveAdhoc = d.adhocRuns || [];
+        if (state.liveRuns.length === 0) { sampleToggle.checked = true; sampleToggle.dataset.auto = "true"; }
+      } catch {
+        sampleToggle.checked = true; sampleToggle.dataset.auto = "true";
+      }
+      applyDataset();
+    }
+
+    function loadProjectIntoForm(p) {
+      if (!p) return;
+      cfgOrg.value = p.org || state.hubCfg?.org?.org || "new-meta-monkey";
+      cfgProject.value = p.project || "orders-platform";
+      cfgMode.value = p.deliveryMode || "agile";
+      cfgGov.value = p.governanceProfile || "enterprise";
+      cfgAutonomy.value = p.autonomyLevel || "L2-autopilot";
+      cfgSprintDays.value = String(p.agile?.sprintLengthDays || 10);
+      cfgSprintId.value = p.agile?.activeSprintId || "sprint-01";
+      cfgTracker.value = p.providers?.ticketProvider || "github-issues";
+      cfgRate.value = state.hubCfg?.org?.economics?.blendedEngineerHourlyRateUsd || 95;
+      cfgCalib.value = p.estimation?.calibrationFactor || 1.0;
+    }
+
+    async function init() {
+      await loadSummary();
+      try {
+        const res = await fetch("/api/config");
+        if (res.ok) {
+          state.hubCfg = await res.json();
+          reaggBtn.style.display = "inline-block";
+          const keys = Object.keys(state.hubCfg.projects || {});
+          cfgSelector.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join("") + `<option value="__new__">+ New Project...</option>`;
+          loadProjectIntoForm(state.hubCfg.activeProject);
+          cfgSelector.onchange = () => {
+            if (cfgSelector.value === "__new__") { cfgProject.value = "new-project"; cfgSaveMsg.textContent = "Enter new slug and Save."; }
+            else loadProjectIntoForm(state.hubCfg.projects[cfgSelector.value]);
+          };
+        }
+      } catch { cfgSelector.innerHTML = `<option value="orders-platform">orders-platform (static)</option>`; }
+      anonToggle.onchange = () => { populateFilters(); render(); };
+      sampleToggle.onchange = () => { sampleToggle.dataset.auto = "false"; applyDataset(); };
+    }
+
+    function populateFilters() {
+      const fill = (id, vals) => {
+        const el = document.getElementById(id); const cur = el.value;
+        el.innerHTML = `<option value="ALL">${el.options[0]?.text || "All"}</option>` + [...new Set(vals)].sort().map(v => `<option value="${v}">${v}</option>`).join("");
+        if ([...el.options].some(o => o.value === cur)) el.value = cur;
+      };
+      fill("fProject", state.runs.map(r => r.project));
+      fill("fSprint", state.runs.map(r => r.sprintId || "one-go"));
+      fill("fRole", state.runs.map(r => r.role || "engineering"));
+      fill("fStack", state.runs.flatMap(r => r.stacks || []));
+      fill("fDev", state.runs.map(r => devLabel(r)));
+      ["fProject", "fSprint", "fRole", "fStack", "fDev"].forEach(id => { document.getElementById(id).onchange = render; });
+    }
+
+    function filtered() {
+      return state.runs.filter(r =>
+        (fProject.value === "ALL" || r.project === fProject.value) &&
+        (fSprint.value === "ALL" || (r.sprintId || "one-go") === fSprint.value) &&
+        (fRole.value === "ALL" || (r.role || "engineering") === fRole.value) &&
+        (fStack.value === "ALL" || (r.stacks || []).includes(fStack.value)) &&
+        (fDev.value === "ALL" || devLabel(r) === fDev.value)
+      );
+    }
+
+    function aggregateMap(runs, selector) {
+      const out = {};
+      runs.forEach(r => {
+        for (const [k, v] of Object.entries(selector(r) || {})) {
+          if (!out[k]) out[k] = { turns: 0, tokens: 0, cache: 0, cost: 0 };
+          out[k].turns += Number(v.turns || 0);
+          out[k].tokens += Number(v.inputTokens || 0) + Number(v.outputTokens || 0);
+          out[k].cache += Number(v.cacheReadTokens || 0);
+          out[k].cost += Number(v.costUsd || 0);
+        }
+      });
+      return Object.entries(out).sort((a, b) => b[1].cost - a[1].cost);
+    }
+
+    function rollup(runs, keyFn) {
+      const m = new Map();
+      runs.forEach(r => {
+        const k = keyFn(r);
+        if (!m.has(k)) m.set(k, { key: k, runs: 0, base: 0, effort: 0, cost: 0, net: 0 });
+        const row = m.get(k);
+        row.runs += 1;
+        row.base += Number(r.estimation?.adjustedBaseHours ?? r.estimation?.lockedBaseHours ?? 0);
+        row.effort += Number(r.efficiency?.totalEffortHours || 0);
+        row.cost += Number(r.economics?.totalAiCostUsd || 0);
+        row.net += Number(r.economics?.netValueDeliveredUsd || 0);
+      });
+      return [...m.values()].map(x => ({ ...x, saved: x.base - x.effort, eff: x.base > 0 ? ((x.base - x.effort) / x.base) * 100 : 0 }));
+    }
+
+    function render() {
+      const runs = filtered();
+      const base = runs.reduce((s, r) => s + Number(r.estimation?.adjustedBaseHours ?? r.estimation?.lockedBaseHours ?? 0), 0);
+      const delta = runs.reduce((s, r) => s + Number(r.estimation?.scopeDeltaHours || 0), 0);
+      const effort = runs.reduce((s, r) => s + Number(r.efficiency?.totalEffortHours || 0), 0);
+      const saved = base - effort;
+      const effPct = base > 0 ? (saved / base) * 100 : 0;
+      const cost = runs.reduce((s, r) => s + Number(r.economics?.totalAiCostUsd || 0), 0);
+      const netVal = runs.reduce((s, r) => s + Number(r.economics?.netValueDeliveredUsd || 0), 0);
+      const fixes = runs.reduce((s, r) => s + Number(r.quality?.snyk?.fixedCount || 0) + Number(r.quality?.a11y?.fixedCount || 0), 0);
+
+      kpiGrid.innerHTML = [
+        { l: "Adjusted Base Hours", v: `${base.toFixed(1)}h`, s: `Includes +${delta.toFixed(1)}h mid-build Δ` },
+        { l: "Net Time Saved", v: `${saved.toFixed(1)}h`, s: `Actual Effort: ${effort.toFixed(1)}h` },
+        { l: "Capacity Efficiency", v: `${effPct.toFixed(1)}%`, s: `Across ${runs.length} governed runs` },
+        { l: "Total AI Spend", v: `$${cost.toFixed(2)}`, s: "Model/Skill/Phase tracked" },
+        { l: "Net Financial Value", v: `$${netVal.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, s: `Snyk + WCAG fixes: ${fixes}` }
+      ].map(k => `<div class="card"><div class="kpi-label">${k.l}</div><div class="kpi-value">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`).join("");
+
+      const rTable = (el, hdr, rows) => {
+        el.innerHTML = `<thead><tr><th>${hdr}</th><th>Runs</th><th>Base → Act</th><th>Efficiency</th><th>AI Cost</th><th>Net ROI</th></tr></thead><tbody>` +
+          (rows.map(r => `<tr><td><strong>${r.key}</strong></td><td>${r.runs}</td><td>${r.base.toFixed(1)}h → ${r.effort.toFixed(1)}h</td><td><span class="bar-track"><span class="bar-fill" style="width:${Math.min(100, Math.max(0, r.eff))}%"></span></span>${r.eff.toFixed(1)}%</td><td>$${r.cost.toFixed(2)}</td><td>$${r.net.toFixed(0)}</td></tr>`).join("") || `<tr><td colspan="6">No data</td></tr>`) + `</tbody>`;
+      };
+      rTable(projectTable, "Project", rollup(runs, r => r.project));
+      rTable(devTable, "Developer", rollup(runs, r => devLabel(r)));
+
+      runTable.innerHTML = `<thead><tr><th>Ticket / Run</th><th>Project</th><th>Role</th><th>Dev</th><th>Initiative</th><th>Efficiency</th><th>AI Cost</th><th>Chain</th></tr></thead><tbody>` +
+        (runs.map((r, i) => `<tr class="clickable" data-idx="${i}"><td class="mono"><strong>${r.ticketTrace?.parentTicket?.id || r.runId}</strong></td><td>${r.project}</td><td>${r.role}</td><td>${devLabel(r)}</td><td>${r.title}</td><td><strong>${(r.efficiency?.capacityEfficiencyPct || 0).toFixed(1)}%</strong></td><td>$${(r.economics?.totalAiCostUsd || 0).toFixed(2)}</td><td><span class="badge ${r.auditVerifiedOnHub !== false ? "ok" : "bad"}">SHA-256</span></td></tr>`).join("") || `<tr><td colspan="8">No runs yet</td></tr>`) + `</tbody>`;
+      runTable.querySelectorAll("tr.clickable").forEach(tr => tr.onclick = () => openTraceDrawer(runs[Number(tr.dataset.idx)]));
+
+      modelCostTable.innerHTML = `<thead><tr><th>Model</th><th>Turns</th><th>In+Out</th><th>Cache Read</th><th>Cost</th></tr></thead><tbody>` +
+        (aggregateMap(runs, r => r.economics?.byModel).map(([k, v]) => `<tr><td class="mono">${k}</td><td>${v.turns}</td><td>${(v.tokens/1000).toFixed(1)}k</td><td>${(v.cache/1000).toFixed(1)}k</td><td><strong>$${v.cost.toFixed(3)}</strong></td></tr>`).join("") || `<tr><td colspan="5">No cost data</td></tr>`) + `</tbody>`;
+      skillCostTable.innerHTML = `<thead><tr><th>Skill</th><th>Turns</th><th>Cost</th></tr></thead><tbody>` +
+        (aggregateMap(runs, r => r.economics?.bySkill).map(([k, v]) => `<tr><td>/ai-sdlc:${k}</td><td>${v.turns}</td><td><strong>$${v.cost.toFixed(3)}</strong></td></tr>`).join("") || `<tr><td colspan="3">No data</td></tr>`) + `</tbody>`;
+      phaseCostTable.innerHTML = `<thead><tr><th>Phase</th><th>Turns</th><th>Cost</th></tr></thead><tbody>` +
+        (aggregateMap(runs, r => r.economics?.byPhase).map(([k, v]) => `<tr><td>${k}</td><td>${v.turns}</td><td><strong>$${v.cost.toFixed(3)}</strong></td></tr>`).join("") || `<tr><td colspan="3">No data</td></tr>`) + `</tbody>`;
+
+      timelineTable.innerHTML = `<thead><tr><th>Run ID</th><th>Initiative</th><th>Start</th><th>End</th><th>Lead Time</th><th>Active Effort</th><th>Flow Eff.</th></tr></thead><tbody>` +
+        (runs.map(r => `<tr><td class="mono">${r.runId}</td><td>${r.title}</td><td class="mono">${(r.timeline?.deliveryStartedAt || "").slice(0, 16).replace("T", " ")}</td><td class="mono">${(r.timeline?.deliveryEndedAt || "").slice(0, 16).replace("T", " ")}</td><td>${r.timeline?.leadTimeHours ?? 0}h</td><td>${r.efficiency?.totalEffortHours ?? 0}h</td><td><strong>${(r.efficiency?.flowEfficiencyPct || 0).toFixed(1)}%</strong></td></tr>`).join("") || `<tr><td colspan="7">No timelines</td></tr>`) + `</tbody>`;
+
+      // Tool Improvement Analytics
+      const avgCache = runs.length ? runs.reduce((s, r) => s + Number(r.toolInsights?.cacheHitRatioPct || 0), 0) / runs.length : 0;
+      const avgSpecGap = runs.length ? runs.reduce((s, r) => s + Number(r.toolInsights?.specGapRatio || 0), 0) / runs.length : 0;
+      const misalloc = runs.filter(r => r.toolInsights?.modelMisallocationFlag).length;
+      const waits = runs.reduce((s, r) => s + Number(r.toolInsights?.guidanceWaits || 0), 0);
+      insightKpis.innerHTML = [
+        { l: "Avg Prompt Cache Hit", v: `${avgCache.toFixed(1)}%`, s: "Target >= 65% for token efficiency" },
+        { l: "Avg Spec-Gap Ratio", v: avgSpecGap.toFixed(2), s: "Mid-build additions per original AC" },
+        { l: "Model Misallocations", v: String(misalloc), s: "Opus/Fable used on low-risk tickets" },
+        { l: "Human Guidance Waits", v: String(waits), s: "Clarification pauses across runs" }
+      ].map(k => `<div class="card"><div class="kpi-label">${k.l}</div><div class="kpi-value">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`).join("");
+
+      const rem = {}, ov = {}, sub = {};
+      runs.forEach(r => {
+        for (const [k, v] of Object.entries(r.toolInsights?.remediationCauses || {})) rem[k] = (rem[k] || 0) + Number(v || 0);
+        for (const x of r.toolInsights?.warnOverrides || []) ov[x.rule || "warn"] = (ov[x.rule || "warn"] || 0) + 1;
+        for (const [k, v] of Object.entries(r.toolInsights?.subagentYield || {})) {
+          if (!sub[k]) sub[k] = { inv: 0, ms: 0 };
+          sub[k].inv += Number(v.invocations || 0); sub[k].ms += Number(v.totalMs || 0);
+        }
+      });
+      remCauseTable.innerHTML = `<thead><tr><th>Root Cause</th><th>Retries</th></tr></thead><tbody>` + (Object.entries(rem).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${k}</td><td><strong>${v}</strong></td></tr>`).join("") || `<tr><td colspan="2">Zero remediation loops</td></tr>`) + `</tbody>`;
+      overrideTable.innerHTML = `<thead><tr><th>Policy Rule</th><th>Overrides</th></tr></thead><tbody>` + (Object.entries(ov).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td class="mono">${k}</td><td><strong>${v}</strong></td></tr>`).join("") || `<tr><td colspan="2">Zero local overrides</td></tr>`) + `</tbody>`;
+      subagentTable.innerHTML = `<thead><tr><th>Persona</th><th>Calls</th><th>Avg Sec</th></tr></thead><tbody>` + (Object.entries(sub).map(([k,v])=>`<tr><td class="mono">${k}</td><td>${v.inv}</td><td>${(v.ms/Math.max(1,v.inv)/1000).toFixed(1)}s</td></tr>`).join("") || `<tr><td colspan="3">No subagent stats</td></tr>`) + `</tbody>`;
+
+      rTable(sprintTable, "Sprint / Mode", rollup(runs, r => r.sprintId || "one-go"));
+      wipTable.innerHTML = `<thead><tr><th>Run ID</th><th>Project</th><th>Role</th><th>Sprint</th><th>Phase</th><th>Started</th><th>Cost</th></tr></thead><tbody>` +
+        (state.wipRuns.map(w => `<tr><td class="mono">${w.runId}</td><td>${w.project}</td><td>${w.role}</td><td>${w.sprintId || "one-go"}</td><td><span class="badge warn">${w.phase}</span></td><td class="mono">${(w.deliveryStartedAt || "").slice(0, 16).replace("T", " ")}</td><td>$${Number(w.currentCostUsd || 0).toFixed(2)}</td></tr>`).join("") || `<tr><td colspan="7">No WIP runs</td></tr>`) + `</tbody>`;
+      adhocTable.innerHTML = `<thead><tr><th>Run ID</th><th>Project</th><th>Agent</th><th>Skill</th><th>Stack</th><th>Minutes</th><th>Cost</th><th>Fixes</th></tr></thead><tbody>` +
+        (state.adhocRuns.map(a => `<tr><td class="mono">${a.runId}</td><td>${a.project}</td><td>${a.hostAgent || "claude"}</td><td>/ai-sdlc:${a.skill}</td><td>${a.stack}</td><td>${a.durationMinutes}m</td><td>$${Number(a.costUsd || 0).toFixed(3)}</td><td>${(a.snykFixed||0)+(a.a11yFixed||0)}</td></tr>`).join("") || `<tr><td colspan="8">No standalone runs</td></tr>`) + `</tbody>`;
+    }
+
+    function buildConfigPayload() {
+      const sel = cfgSelector.value;
+      const baseProj = (state.hubCfg?.projects && state.hubCfg.projects[sel]) || { schemaVersion: "3.2.0", configVersion: 0, agile: {}, providers: {}, estimation: {} };
+      const baseOrg = state.hubCfg?.org || { schemaVersion: "3.2.0", configVersion: 0, economics: {}, privacy: {}, lockedGates: {} };
+      return {
+        org: { ...baseOrg, org: cfgOrg.value.trim(), economics: { ...(baseOrg.economics || {}), blendedEngineerHourlyRateUsd: Number(cfgRate.value) } },
+        project: {
+          ...baseProj,
+          org: cfgOrg.value.trim(), project: cfgProject.value.trim(),
+          deliveryMode: cfgMode.value, governanceProfile: cfgGov.value, autonomyLevel: cfgAutonomy.value,
+          agile: { ...(baseProj.agile || {}), sprintLengthDays: Number(cfgSprintDays.value), activeSprintId: cfgSprintId.value.trim() },
+          providers: { ...(baseProj.providers || {}), ticketProvider: cfgTracker.value },
+          estimation: { ...(baseProj.estimation || {}), calibrationFactor: Number(cfgCalib.value) }
+        }
+      };
+    }
+
+    saveConfigBtn.onclick = async () => {
+      try {
+        const res = await fetch("/api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(buildConfigPayload()) });
+        if (!res.ok) throw new Error();
+        const d = await res.json();
+        cfgSaveMsg.textContent = `Saved projects/${d.project}/project-config.json (v${d.projectVersion}) & org-config.json (v${d.orgVersion}). Commit & push to propagate.`;
+      } catch {
+        cfgSaveMsg.textContent = "Static mode — click 'Download project-config.json' to commit via PR.";
+      }
+    };
+
+    downloadConfigBtn.onclick = () => {
+      const p = buildConfigPayload().project;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: "application/json" }));
+      a.download = `${p.project || "project"}-config.json`; a.click();
+    };
+
+    reaggBtn.onclick = async () => {
+      reaggBtn.textContent = "Aggregating...";
+      const res = await fetch("/api/reaggregate", { method: "POST" });
+      const d = await res.json();
+      reaggBtn.textContent = "Re-Aggregate Hub";
+      if (d.ok) await loadSummary();
+    };
+
+    exportCsvBtn.onclick = () => {
+      const runs = filtered();
+      const hdr = ["runId","parentTicket","project","role","developer","sprintId","title","deliveryStartedAt","deliveryEndedAt","leadTimeHours","lockedBaseHours","scopeDeltaHours","totalEffortHours","capacityEfficiencyPct","totalAiCostUsd","netValueDeliveredUsd","cacheHitPct"];
+      const csv = [hdr.join(","), ...runs.map(r => [
+        r.runId, r.ticketTrace?.parentTicket?.id || "", r.project, r.role, devLabel(r), r.sprintId || "one-go",
+        `"${String(r.title||"").replace(/"/g,'""')}"`, r.timeline?.deliveryStartedAt || "", r.timeline?.deliveryEndedAt || "",
+        r.timeline?.leadTimeHours ?? 0, r.estimation?.lockedBaseHours ?? 0, r.estimation?.scopeDeltaHours ?? 0,
+        r.efficiency?.totalEffortHours ?? 0, r.efficiency?.capacityEfficiencyPct ?? 0,
+        r.economics?.totalAiCostUsd ?? 0, r.economics?.netValueDeliveredUsd ?? 0, r.toolInsights?.cacheHitRatioPct ?? 0
+      ].join(","))].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "ai-sdlc-v3.2-efficiency-export.csv"; a.click();
+    };
+
+    init();
+  </script>
+</body>
+</html>

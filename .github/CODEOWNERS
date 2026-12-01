@@ -1,0 +1,9 @@
+# Enterprise Governance Ownership for AI-SDLC Audit Hub v3.2
+/org-config.json                      @new-meta-monkey/platform-architecture
+/model-pricing.json                   @new-meta-monkey/platform-architecture
+/pipeline-phases.json                 @new-meta-monkey/platform-architecture
+/.github/workflows/                   @new-meta-monkey/platform-architecture
+/scripts/                             @new-meta-monkey/platform-architecture
+/projects/*/project-config.json       @new-meta-monkey/tech-leads
+/projects/*/CONSTRAINTS.md            @new-meta-monkey/tech-leads
+/projects/*/contracts/                @new-meta-monkey/tech-leads

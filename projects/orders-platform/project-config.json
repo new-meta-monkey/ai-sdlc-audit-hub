@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "3.2.0",
+  "configVersion": 1,
+  "org": "new-meta-monkey",
+  "project": "orders-platform",
+  "updatedAt": "2026-12-01T00:00:00Z",
+  "updatedBy": "tech-lead",
+  "deliveryMode": "agile",
+  "governanceProfile": "enterprise",
+  "autonomyLevel": "L2-autopilot",
+  "agile": {
+    "sprintLengthDays": 10,
+    "activeSprintId": "sprint-01",
+    "velocityCapacityHours": 160,
+    "autoCarryoverUnfinished": true
+  },
+  "providers": {
+    "ticketProvider": "github-issues",
+    "jira": {
+      "enabled": false,
+      "projectKey": "ORD",
+      "hoursPerStoryPoint": 6,
+      "businessFieldsOwner": "jira",
+      "governanceFieldsOwner": "hub"
+    },
+    "designProvider": "local-export",
+    "figmaLocalDir": ".ai-sdlc/inputs/figma"
+  },
+  "auditHub": {
+    "repo": "new-meta-monkey/ai-sdlc-audit-hub",
+    "branch": "main",
+    "telemetryRoot": "telemetry",
+    "syncDebounceMinutes": 15,
+    "syncAdhocRuns": true
+  },
+  "rolesEnabled": [
+    "engineering",
+    "po",
+    "ba",
+    "db",
+    "qa"
+  ],
+  "repos": [
+    {
+      "id": "orders-db",
+      "remote": "new-meta-monkey/orders-db",
+      "stack": "sql-db",
+      "role": "db"
+    },
+    {
+      "id": "orders-api",
+      "remote": "new-meta-monkey/orders-api",
+      "stack": "spring-boot",
+      "role": "engineering"
+    },
+    {
+      "id": "orders-web",
+      "remote": "new-meta-monkey/orders-web",
+      "stack": "angular",
+      "role": "engineering"
+    },
+    {
+      "id": "orders-e2e",
+      "remote": "new-meta-monkey/orders-e2e",
+      "stack": "qa-playwright",
+      "role": "qa"
+    }
+  ],
+  "estimation": {
+    "calibrationFactor": 1.0,
+    "crossRepoOverheadHoursPerExtraRepo": 2.0,
+    "migrationRiskMultiplier": 1.25
+  },
+  "tools": {
+    "snykExecutionMode": "hybrid",
+    "a11yExecutionMode": "hybrid",
+    "preflightCacheHours": 4
+  }
+}

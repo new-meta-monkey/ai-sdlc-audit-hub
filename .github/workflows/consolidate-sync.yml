@@ -1,0 +1,88 @@
+name: Periodic Team Telemetry Consolidation & Dashboard Publish (v3.2)
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'org-config.json'
+      - 'model-pricing.json'
+      - 'pipeline-phases.json'
+      - 'projects/**'
+      - 'dashboard/index.html'
+      - 'scripts/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ai-sdlc-audit-hub-consolidation
+  cancel-in-progress: false
+
+jobs:
+  consolidate-and-verify:
+    name: Consolidate Dev Sync Branches & Verify SHA-256 Chains
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Import Strictly Owned Developer Partitions from sync/* Branches
+        run: |
+          git config user.name "ai-sdlc-bot"
+          git config user.email "ai-sdlc-bot@users.noreply.github.com"
+          imported=0
+          for ref in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin/sync/); do
+            project=$(echo "$ref" | cut -d'/' -f3)
+            dev=$(echo "$ref" | cut -d'/' -f4)
+            [ -z "$project" ] || [ -z "$dev" ] && continue
+            matched=$(git ls-tree -r --name-only "$ref" -- telemetry | grep -E "^telemetry/org/[^/]+/project/${project}/dev/${dev}/" || true)
+            if [ -n "$matched" ]; then
+              echo "$matched" | xargs -r git checkout "$ref" --
+              imported=$((imported + 1))
+            fi
+          done
+          echo "Processed ${imported} developer sync partitions."
+
+      - name: Validate Hub Schemas & Every SHA-256 Audit Ledger
+        run: node scripts/verify-hub.mjs --strict true
+
+      - name: Aggregate Multi-Level Telemetry, Tool Insights & Quarterly Shards
+        run: |
+          node scripts/aggregate-telemetry.mjs \
+            --input ./telemetry \
+            --out ./dashboard/data/summary.json \
+            --shards-dir ./dashboard/data/quarters \
+            --strict-verify true
+
+      - name: Commit Consolidated Telemetry & Summary to main
+        run: |
+          if [ -n "$(git status --porcelain telemetry/ dashboard/data/)" ]; then
+            git add telemetry/ dashboard/data/
+            git commit -m "chore(telemetry): periodic team consolidation [skip ci]"
+            git push origin main
+          fi
+
+      - name: Upload GitHub Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dashboard
+
+  deploy-pages:
+    needs: consolidate-and-verify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

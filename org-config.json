@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "3.2.0",
+  "configVersion": 1,
+  "org": "new-meta-monkey",
+  "updatedAt": "2026-12-01T00:00:00Z",
+  "updatedBy": "platform-architect",
+  "economics": {
+    "currency": "USD",
+    "blendedEngineerHourlyRateUsd": 95,
+    "billingMode": "api-equivalent"
+  },
+  "privacy": {
+    "anonymizeDevInExecutiveView": true,
+    "allowTechLeadDevDrilldown": true
+  },
+  "autonomyDefaults": {
+    "level": "L2-autopilot",
+    "governanceProfile": "enterprise"
+  },
+  "lockedGates": {
+    "requireSha256Chain": true,
+    "blockHardcodedSecrets": true,
+    "blockForcePushMain": true,
+    "protectAgentHookConfig": true,
+    "blockDestructiveDdlUnflagged": true,
+    "warnOnSnykHighCriticalLocally": true,
+    "warnOnA11ySeriousCriticalLocally": true,
+    "warnLargeFileReadLines": 400
+  }
+}

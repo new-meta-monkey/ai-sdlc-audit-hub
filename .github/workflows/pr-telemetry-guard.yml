@@ -1,0 +1,48 @@
+name: Audit Hub PR Integrity & Append-Only Guard (v3.2)
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  verify-pr:
+    name: Verify Configs, Append-Only Telemetry & SHA-256 Chains
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Enforce Append-Only Telemetry
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          node -e '
+            const { execSync } = require("node:child_process");
+            const lines = execSync(`git diff --name-status ${process.env.BASE_SHA}...${process.env.HEAD_SHA} -- telemetry/`, { encoding: "utf8" }).split("
+").filter(Boolean);
+            const body = process.env.PR_BODY || "";
+            const violations = [];
+            for (const line of lines) {
+              const [status, fp] = line.split(/	+/);
+              if (status === "D") violations.push(`Deleting telemetry file is forbidden: ${fp}`);
+              if (status === "M" && /metrics\.json$/.test(fp) && !/\[ADMIN-REPAIR\]/.test(body)) {
+                violations.push(`Modifying sealed metrics.json is forbidden without [ADMIN-REPAIR]: ${fp}`);
+              }
+            }
+            if (violations.length > 0) { console.error(violations.join("
+")); process.exit(1); }
+          '
+
+      - name: Run Full Hub Schema & SHA-256 Verification
+        run: node scripts/verify-hub.mjs --strict true
