@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "3.2.0",
+  "generatedAt": "2026-12-02T19:03:34.990Z",
+  "totals": {
+    "runs": 0,
+    "lockedBaseHours": 0,
+    "scopeDeltaHours": 0,
+    "adjustedBaseHours": 0,
+    "aiHours": 0,
+    "humanHours": 0,
+    "totalEffortHours": 0,
+    "timeSavedHours": 0,
+    "capacityEfficiencyPct": 0,
+    "aiCostUsd": 0,
+    "netValueUsd": 0,
+    "snykFixed": 0,
+    "a11yFixed": 0,
+    "wipCount": 0,
+    "adhocCount": 0,
+    "tamperedRunsDetected": 0
+  },
+  "costs": {
+    "byModel": {},
+    "bySkill": {},
+    "byPhase": {}
+  },
+  "toolInsights": {
+    "avgCacheHitRatioPct": 0,
+    "avgSpecGapRatio": 0,
+    "modelMisallocations": 0,
+    "totalGuidanceWaits": 0,
+    "remediationCauses": {},
+    "warnOverrideHeatmap": {},
+    "subagentYield": {}
+  },
+  "runs": [],
+  "wipRuns": [],
+  "adhocRuns": []
+}
