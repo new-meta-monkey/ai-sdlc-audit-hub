@@ -64,20 +64,25 @@ jobs:
             --shards-dir ./dashboard/data/quarters \
             --strict-verify true
 
-      - name: Commit Consolidated Telemetry & Summary to main
+      - name: Commit Consolidated Telemetry & Summary to Current Branch
         run: |
           if [ -n "$(git status --porcelain telemetry/ dashboard/data/)" ]; then
             git add telemetry/ dashboard/data/
             git commit -m "chore(telemetry): periodic team consolidation [skip ci]"
-            git push origin main
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
+      # GitHub Pages publishing is opt-in: set the repository variable
+      # PAGES_ENABLED=true (and enable Pages) to publish the dashboard.
+      # Default off keeps the dashboard local and scheduled runs green.
       - name: Upload GitHub Pages Artifact
+        if: vars.PAGES_ENABLED == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dashboard
 
   deploy-pages:
+    if: vars.PAGES_ENABLED == 'true'
     needs: consolidate-and-verify
     runs-on: ubuntu-latest
     environment:
