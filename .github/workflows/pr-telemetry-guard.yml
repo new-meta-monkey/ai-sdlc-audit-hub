@@ -3,6 +3,18 @@ name: Audit Hub PR Integrity & Append-Only Guard (v3.2)
 on:
   pull_request:
     branches: [main]
+  # Manual dispatch re-runs the same checks outside a PR (proof/repair runs):
+  # pass the PR's base/head SHAs, or leave empty to compare origin/main...HEAD.
+  workflow_dispatch:
+    inputs:
+      base_sha:
+        description: "Base commit SHA (empty = origin/main)"
+        required: false
+        type: string
+      head_sha:
+        description: "Head commit SHA (empty = HEAD)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -23,8 +35,8 @@ jobs:
 
       - name: Enforce Append-Only Telemetry
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha || 'origin/main' }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.head_sha || 'HEAD' }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           node -e '

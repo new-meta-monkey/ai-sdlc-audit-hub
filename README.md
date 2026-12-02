@@ -34,7 +34,7 @@ Companion repo: [ai-sdlc-plugin](https://github.com/new-meta-monkey/ai-sdlc-plug
 3. In GitHub repo settings:
    - **Settings, Actions, General, Workflow permissions:** enable **Read and write permissions**.
    - **Actions, Periodic Team Telemetry Consolidation:** run the workflow once manually to prime `dashboard/data/summary.json`.
-   - **Settings, Pages (optional):** set **Source: GitHub Actions** for hosted leadership access.
+   - **Settings, Pages (optional):** the dashboard runs locally by default and Pages publishing is off (the scheduled consolidation skips the Pages jobs until you opt in). To publish it, set **Source: GitHub Actions** here and add the repository variable `PAGES_ENABLED=true` (Settings, Secrets and variables, Actions, Variables); until then the scheduled consolidation skips the Pages jobs instead of failing on a disabled feature.
    - Protect `main` so developers push only to `sync/<project>/<dev>` branches.
 
 ## Running the dashboard locally
